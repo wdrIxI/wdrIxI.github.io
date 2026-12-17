@@ -41,3 +41,4 @@ canvas{flex:1;width:100%;display:block}
 footer{max-width:1240px;margin:0 auto;padding:16px;color:var(--muted);font-size:13px}
 footer a{color:inherit}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+fieldset label.check{display:flex;align-items:center;gap:8px}

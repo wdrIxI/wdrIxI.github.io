@@ -3,6 +3,7 @@ import { meta, writeMidi } from './midiwrite.js';
 import { noteName, readMidi } from './midiread.js';
 import { Player } from './player.js';
 import { estimateTempo, toQuarters } from './tempo.js';
+import { assignHands } from './hands.js';
 import { analyse, notesFrom, splitHands } from './transcribe.js';
 
 const $ = (id) => document.getElementById(id);
@@ -47,6 +48,9 @@ async function open(file) {
     } else {
       state.kind = 'audio';
       state.raw = await analyse(file, progress);
+      state.cacheKey = null;
+      progress(1, 'Extraction des notes…');
+      await new Promise((r) => setTimeout(r, 30));
       const notes = notesFrom(state.raw, detection());
       const t = estimateTempo(notes);
       $('bpm').value = t.bpm;
@@ -61,12 +65,13 @@ async function open(file) {
   $('audioOpts').hidden = state.kind !== 'audio';
   $('tempoOpts').hidden = state.kind !== 'audio';
   $('handOpts').hidden = state.kind === 'midi' && !state.midi.warnings.length;
+  $('handModeRow').hidden = state.kind !== 'audio';
   $('dlRaw').hidden = state.kind !== 'audio';
   $('result').hidden = false;
   update();
 }
 
-const detection = () => ({ onset: +$('onset').value, frame: +$('frame').value, minLen: +$('minlen').value });
+const detection = () => ({ onset: +$('onset').value, frame: +$('frame').value, minLen: +$('minlen').value, harmonics: $('harm').checked });
 
 // ---------------------------------------------------------------- calcul
 function update() {
@@ -76,7 +81,11 @@ function update() {
   state.error = null;
   state.result = null;
   if (state.kind === 'audio') {
-    const notes = splitHands(notesFrom(state.raw, detection()), split);
+    // La détection est longue sur un morceau entier : on ne la refait que si ses réglages changent.
+    const key = JSON.stringify(detection());
+    if (state.cacheKey !== key) { state.cache = notesFrom(state.raw, detection()); state.cacheKey = key; }
+    const found = state.cache;
+    const notes = $('handMode').value === 'fixed' ? splitHands(found, split) : assignHands(found, { split });
     state.notes = notes;
     input = toQuarters(notes, +$('bpm').value || 120, +$('phase').value || 0);
   } else {
@@ -189,7 +198,12 @@ const drop = $('drop');
 drop.addEventListener('drop', (e) => e.dataTransfer.files[0] && open(e.dataTransfer.files[0]));
 drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
 
-['onset', 'frame', 'minlen', 'bpm', 'phase', 'split'].forEach((id) => $(id).addEventListener('change', () => state.kind && update()));
+const busy = (fn) => () => {
+  if (!state.kind) return;
+  $('status').textContent = 'Recalcul…';
+  setTimeout(() => { fn(); $('status').textContent = 'Réglages appliqués.'; }, 30);
+};
+['onset', 'frame', 'minlen', 'harm', 'bpm', 'phase', 'split', 'handMode'].forEach((id) => $(id).addEventListener('change', busy(update)));
 $('studyBpm').addEventListener('change', showView);
 $('view').addEventListener('change', showView);
 const shiftBeat = (dir) => {
