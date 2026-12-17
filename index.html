@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Atelier Piano</title>
+  <meta name="description" content="Transforme un enregistrement de piano ou un MIDI en MIDI d'étude lisible pour Synthesia, directement dans le navigateur.">
+  <script type="module" crossorigin src="./assets/index-BYIYgOAf.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B0UW_zlL.css">
+</head>
+<body>
+  <header>
+    <h1>Atelier Piano</h1>
+    <p>Un enregistrement de piano ou un MIDI devient un MIDI d'étude pour Synthesia : blocs séparés, grille stable, 130 BPM. Tout se passe sur ton appareil, rien n'est envoyé.</p>
+  </header>
+  <main>
+    <label id="drop" class="drop" tabindex="0">
+      <input id="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.mid,.midi">
+      <strong>Choisir un fichier</strong>
+      <span>MP3, WAV, M4A ou MIDI · piano seul de préférence</span>
+    </label>
+
+    <section id="progress" hidden>
+      <div class="bar"><div id="fill"></div></div>
+      <p id="status"></p>
+    </section>
+
+    <section id="result" hidden>
+      <div class="cols">
+        <div id="settings">
+          <h2>Réglages</h2>
+          <fieldset id="audioOpts">
+            <legend>Détection (audio)</legend>
+            <label>Sensibilité aux attaques <input id="onset" type="range" min="0.2" max="0.9" step="0.05" value="0.5"></label>
+            <label>Sensibilité au son tenu <input id="frame" type="range" min="0.1" max="0.7" step="0.05" value="0.3"></label>
+            <label>Durée minimale
+              <select id="minlen"><option value="5">Très courte</option><option value="11" selected>Courte</option><option value="20">Moyenne</option></select>
+            </label>
+          </fieldset>
+          <fieldset id="tempoOpts">
+            <legend>Pulsation du morceau (estimée)</legend>
+            <label>Tempo <input id="bpm" type="number" min="40" max="240" step="0.5"></label>
+            <label>Premier temps (s) <input id="phase" type="number" min="0" step="0.01"></label>
+            <div class="row"><button id="minus" class="ghost">◀ Un temps</button><button id="plus" class="ghost">Un temps ▶</button></div>
+            <small>Si les blocs tombent à côté de la grille, corrige le tempo ou décale le premier temps.</small>
+          </fieldset>
+          <fieldset id="handOpts">
+            <legend>Mains</legend>
+            <label>Main gauche sous <select id="split"></select></label>
+          </fieldset>
+          <fieldset>
+            <legend>Export Étude</legend>
+            <label>Tempo d'étude <input id="studyBpm" type="number" min="40" max="240" value="130"></label>
+          </fieldset>
+          <div id="summary"></div>
+          <div class="actions">
+            <button id="dlStudy">Télécharger l'Étude (.mid)</button>
+            <button id="dlRaw" class="ghost">Transcription brute (.mid)</button>
+          </div>
+        </div>
+        <div id="viewer">
+          <div class="controls">
+            <select id="view" aria-label="Version affichée">
+              <option value="study">Étude</option>
+              <option value="raw">Avant (brut)</option>
+            </select>
+            <button id="play">▶ Lecture</button>
+            <input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position">
+            <span id="time">0:00</span>
+            <select id="speed" aria-label="Vitesse"><option value="1">100 %</option><option value="0.75">75 %</option><option value="0.5">50 %</option></select>
+            <button id="lh" class="toggle" aria-pressed="true">Gauche</button>
+            <button id="rh" class="toggle" aria-pressed="true">Droite</button>
+            <button id="nm" class="toggle" aria-pressed="true">Noms</button>
+          </div>
+          <canvas id="cv"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    Détection : <a href="https://github.com/spotify/basic-pitch-ts">Basic Pitch</a> (Spotify, Apache 2.0).
+    Son : Salamander Grand Piano (Alexander Holm, CC BY 3.0).
+    Export Étude : mêmes règles que l'application Atelier Piano pour PC (vérifié note à note sur les exemples).
+  </footer>
+</body>
+</html>
